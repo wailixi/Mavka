@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Perfume Calendar - June</title>
+
+<style>
+body{
+    margin:0;
+    background:linear-gradient(#0b1c14,#050b08);
+    color:#d8ffd1;
+    font-family:Georgia,serif;
+    text-align:center;
+}
+
+h1{
+    margin-top:15px;
+    color:#b7ff9a;
+}
+
+#grid{
+    width:420px;
+    margin:20px auto;
+    display:grid;
+    grid-template-columns:repeat(6,70px);
+    grid-template-rows:repeat(5,70px);
+    gap:3px;
+}
+
+.cell{
+    width:70px;
+    height:70px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:22px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.cell:hover{
+    transform:scale(1.05);
+}
+
+.locked{
+    opacity:0.3;
+}
+
+.lost{ background:#1b2b22; }
+.forest{ background:#2f6b3d; }
+.sun{ background:#c9a84a; }
+.water{ background:#2a5f8f; }
+.mist{ background:#4c4c4c; }
+
+#info{
+    margin:10px;
+    font-size:18px;
+}
+
+#msg{
+    margin-top:15px;
+    font-size:22px;
+    color:#ffe88a;
+}
+</style>
+</head>
+<body>
+
+<h1>🌿 Perfume Calendar: June</h1>
+
+<div id="info">
+You are Mavka. Travel through the days of June.<br>
+Reach June 21st (solstice).
+</div>
+
+<div id="grid"></div>
+
+<div id="msg"></div>
+
+<script>
+
+const days = 30;
+
+// types of days
+const types = [
+"forest","water","mist","sun","forest",
+"mist","forest","water","forest","sun",
+"forest","forest","mist","water","forest",
+"sun","forest","mist","forest","water",
+"sun","forest","forest","mist","forest",
+"water","forest","sun","mist","forest"
+];
+
+// 6x5 positions
+function pos(i){
+    return {
+        x: i % 6,
+        y: Math.floor(i / 6)
+    };
+}
+
+let mavka = 0;
+let energy = 0;
+
+const grid = document.getElementById("grid");
+
+function draw(){
+
+    grid.innerHTML = "";
+
+    for(let i=0;i<days;i++){
+
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+
+        let type = types[i];
+
+        cell.classList.add(type);
+
+        if(i === mavka){
+            cell.innerHTML = "🌿";
+        } else {
+            cell.innerHTML = i+1;
+        }
+
+        // blocking - you can only walk nearby
+        if(Math.abs(i - mavka) > 6 && Math.abs(i - mavka) !== 1){
+            cell.classList.add("locked");
+        } else {
+            cell.onclick = () => move(i);
+        }
+
+        grid.appendChild(cell);
+    }
+
+    document.getElementById("msg").innerText =
+        "Energy: " + energy + " / 10";
+
+    checkWin();
+}
+
+function move(i){
+
+    mavka = i;
+
+    let type = types[i];
+
+    if(type === "forest") energy += 2;
+    if(type === "sun") energy += 3;
+    if(type === "water") energy += 1;
+    if(type === "mist") energy -= 1;
+
+    if(energy < 0) energy = 0;
+
+    draw();
+}
+
+function checkWin(){
+
+    // June 21 = index 20
+    if(mavka === 20 && energy >= 10){
+        document.getElementById("msg").innerHTML =
+        "🌞 The solstice has arrived! Mavka has awakened the forest.";
+    }
+}
+
+draw();
+
+</script>
+
+</body>
+</html>
